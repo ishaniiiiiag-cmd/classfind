@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClassFind — Vacant Classroom Finder</title>
+<style>
+:root{--g:#176b52;--p:#e8f4ef;--ink:#17231f;--muted:#68756f;--line:#e1e8e4;--bg:#f3f6f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink);padding:24px}
+.app{max-width:540px;margin:auto;background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 12px 40px #193d2a12}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:var(--g);color:white;display:grid;place-items:center;font-size:23px}
+.brand strong{display:block;font-size:17px}.brand small{color:var(--muted)}.pill{font-size:11px;font-weight:bold;color:var(--g);background:var(--p);padding:6px 10px;border-radius:30px}
+main{padding:22px;min-height:510px}.eyebrow{font-size:12px;letter-spacing:.08em;color:var(--g);font-weight:bold;text-transform:uppercase}
+h1{font-size:29px;line-height:1.12;margin:9px 0}p{color:var(--muted);line-height:1.5;margin:8px 0 18px}
+.hero{height:135px;border-radius:16px;background:linear-gradient(120deg,#dcefe5,#a9cdb9);display:grid;place-items:center;margin:18px 0;color:#205941;font-size:52px}
+.section-title{font-weight:bold;margin:20px 0 11px}.buildings{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.building{border:1px solid var(--line);background:white;border-radius:13px;padding:13px 6px;cursor:pointer;font-weight:bold;color:var(--ink)}
+.building span{display:block;font-size:23px;margin-bottom:7px}.building.active{border:2px solid var(--g);background:var(--p);color:var(--g);padding:12px 5px}
+button{font:inherit;cursor:pointer}.primary{width:100%;border:0;border-radius:12px;background:var(--g);color:white;padding:14px 16px;font-weight:bold;margin-top:18px}
+.back{border:0;background:transparent;color:var(--muted);padding:0;margin-bottom:18px;font-weight:bold}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+label{display:block;font-size:12px;font-weight:bold;color:var(--muted);margin-bottom:6px}
+select,input{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font:inherit}
+.room{border:1px solid var(--line);border-radius:14px;padding:15px;margin:11px 0;cursor:pointer}.room:hover{border-color:var(--g)}
+.roomtop{display:flex;align-items:center;justify-content:space-between;font-weight:bold}.status{font-size:11px;font-weight:bold;padding:6px 9px;border-radius:30px}
+.vacant{background:#e5f5eb;color:#176b42}.occupied{background:#fdeceb;color:#b23b35}.room small{display:block;color:var(--muted);margin-top:8px}
+.detail{background:#f5f8f6;border-radius:15px;padding:17px;margin:15px 0}.detail h2{font-size:27px;margin:0 0 5px}.meta{color:var(--muted);font-size:13px}
+.detail-row{padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.notice{background:var(--p);border-radius:12px;padding:12px;color:#205941;font-size:13px;margin-top:13px}
+.hint{font-size:11px;color:var(--muted);text-align:center;margin-top:13px}
+.sync{display:flex;align-items:center;gap:8px;background:#f1f7f3;border:1px solid #dcebe2;padding:10px 12px;border-radius:11px;color:#276448;font-size:12px;margin:13px 0}
+.dot{width:8px;height:8px;border-radius:50%;background:#2c9b61;flex:none}
+footer{border-top:1px solid var(--line);padding:13px 20px;display:flex;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:.04em}
+@media(max-width:480px){body{padding:10px}.app{border-radius:17px}main{padding:18px}.hero{height:115px}}
+</style></head>
+<body><div class="app">
+<header><div class="brand"><div class="logo">⌂</div><div><strong>ClassFind</strong><small>Find your space on campus</small></div></div><span class="pill">PROTOTYPE</span></header>
+<main id="screen"></main><footer><span>CLASSFIND · STUDENT PROTOTYPE</span><span>VERSION 2.0</span></footer>
+</div>
+<script>
+const buildings=["Block A","Block B","Block C"];
+const days=["Today","Tomorrow","Monday","Tuesday","Wednesday","Thursday","Friday"];
+const slots=["09:00 AM – 10:00 AM","10:00 AM – 11:00 AM","11:00 AM – 12:00 PM","12:00 PM – 01:00 PM","01:00 PM – 02:00 PM","02:00 PM – 03:00 PM","03:00 PM – 04:00 PM","04:00 PM – 05:00 PM"];
+let building="Block A", selectedRoom=null, selectedDay="Today", selectedTime="10:00 AM – 11:00 AM";
+const roomData={
+"Block A":[
+{id:"A-204",floor:"2nd Floor",seats:"Approx. 30 seats",free:["09:00 AM – 10:00 AM","10:00 AM – 11:00 AM","12:00 PM – 01:00 PM","02:00 PM – 03:00 PM"]},
+{id:"A-105",floor:"1st Floor",seats:"Approx. 25 seats",free:["10:00 AM – 11:00 AM","11:00 AM – 12:00 PM","01:00 PM – 02:00 PM","03:00 PM – 04:00 PM"]},
+{id:"A-301",floor:"3rd Floor",seats:"Approx. 35 seats",free:["09:00 AM – 10:00 AM","01:00 PM – 02:00 PM","04:00 PM – 05:00 PM"]}],
+"Block B":[
+{id:"B-112",floor:"1st Floor",seats:"Approx. 28 seats",free:["09:00 AM – 10:00 AM","10:00 AM – 11:00 AM","02:00 PM – 03:00 PM"]},
+{id:"B-208",floor:"2nd Floor",seats:"Approx. 32 seats",free:["11:00 AM – 12:00 PM","12:00 PM – 01:00 PM","03:00 PM – 04:00 PM"]},
+{id:"B-305",floor:"3rd Floor",seats:"Approx. 30 seats",free:["10:00 AM – 11:00 AM","01:00 PM – 02:00 PM","04:00 PM – 05:00 PM"]}],
+"Block C":[
+{id:"C-101",floor:"1st Floor",seats:"Approx. 25 seats",free:["12:00 PM – 01:00 PM","02:00 PM – 03:00 PM"]},
+{id:"C-203",floor:"2nd Floor",seats:"Approx. 30 seats",free:["09:00 AM – 10:00 AM","10:00 AM – 11:00 AM","03:00 PM – 04:00 PM"]},
+{id:"C-310",floor:"3rd Floor",seats:"Approx. 35 seats",free:["11:00 AM – 12:00 PM","01:00 PM – 02:00 PM","04:00 PM – 05:00 PM"]}]
+};
+const root=document.getElementById("screen");
+function home(){root.innerHTML=`<div class="eyebrow">Welcome to ClassFind</div><h1>Find a place to sit.</h1><p>Find vacant classrooms on campus now or check availability for another time.</p><div class="hero">▤</div><div class="section-title">Select your building</div><div class="buildings">${buildings.map(b=>`<button class="building ${b===building?'active':''}" data-building="${b}"><span>▥</span>${b}</button>`).join("")}</div><button class="primary" id="find">Check classroom availability →</button><div class="sync"><span class="dot"></span> Availability is designed to sync automatically with college timetable and room-allocation data.</div><div class="hint">Demo uses sample schedules to demonstrate the experience.</div>`;
+document.querySelectorAll("[data-building]").forEach(x=>x.onclick=()=>{building=x.dataset.building;home()});document.getElementById("find").onclick=results}
+function results(){let rooms=roomData[building];root.innerHTML=`<button class="back" id="back">← Back</button><div class="eyebrow">${building}</div><h1>Find a vacant classroom</h1><p>Select a day and time to see which classrooms are available.</p><div class="filters"><div><label for="day">DAY</label><select id="day">${days.map(d=>`<option ${d===selectedDay?'selected':''}>${d}</option>`).join("")}</select></div><div><label for="time">TIME SLOT</label><select id="time">${slots.map(t=>`<option ${t===selectedTime?'selected':''}>${t}</option>`).join("")}</select></div></div><div class="sync"><span class="dot"></span> Schedule-based availability · Automatically updated from college data</div><div class="section-title">Classrooms available <span class="pill">${rooms.filter(r=>r.free.includes(selectedTime)).length} vacant</span></div>
+${rooms.map(r=>{let free=r.free.includes(selectedTime);return `<div class="room" data-room="${r.id}"><div class="roomtop">Room ${r.id}<span class="status ${free?'vacant':'occupied'}">${free?'Vacant':'Occupied'}</span></div><small>${r.floor} · ${r.seats}</small></div>`}).join("")}
+<div class="hint">Choose any room to view its details. Availability shown is sample timetable data.</div>`;
+document.getElementById("back").onclick=home;
+document.getElementById("day").onchange=e=>{selectedDay=e.target.value;results()};
+document.getElementById("time").onchange=e=>{selectedTime=e.target.value;results()};
+document.querySelectorAll("[data-room]").forEach(x=>x.onclick=()=>{selectedRoom=rooms.find(r=>r.id===x.dataset.room);detail()})}
+function detail(){let free=selectedRoom.free.includes(selectedTime);root.innerHTML=`<button class="back" id="back">← Back to results</button><div class="eyebrow">Classroom details</div><h1>Your selected space</h1><div class="detail"><div class="roomtop"><h2>${selectedRoom.id}</h2><span class="status ${free?'vacant':'occupied'}">${free?'Vacant':'Occupied'}</span></div><div class="meta">${building} · ${selectedRoom.floor}</div><div class="detail-row">◷ &nbsp; ${selectedDay}, ${selectedTime}</div><div class="detail-row">⌖ &nbsp; Location: ${building}, ${selectedRoom.floor}</div><div class="detail-row">♧ &nbsp; Seating: ${selectedRoom.seats}</div></div><p>${free?'This classroom is scheduled to be available during your selected time.':'This classroom is not available during your selected time.'}</p><div class="sync"><span class="dot"></span> Status is based on the college timetable in this prototype.</div><button class="primary" id="list">Back to classroom list</button>`;
+document.getElementById("back").onclick=results;document.getElementById("list").onclick=results}
+home();
+</script></body></html>
